@@ -1,16 +1,13 @@
 import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: "jsdom",
-    globals: true,
-    setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
-  },
   resolve: {
-    alias: { "@": path.resolve(__dirname, "./src") },
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // "server-only" throws outside a React Server environment; tests import server modules directly.
+      "server-only": fileURLToPath(new URL("./src/test/empty.ts", import.meta.url)),
+    },
   },
+  test: { environment: "node", include: ["src/**/*.test.ts", "supabase/tests/**/*.test.ts"], testTimeout: 30000 },
 });

@@ -1,70 +1,55 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
-import { cn } from "@/lib/utils";
+type Variant = "primary" | "verified" | "secondary" | "ghost" | "inverse" | "link";
+type Size = "sm" | "md" | "lg";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium font-body transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm hover:shadow-md",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border-2 border-primary bg-transparent text-primary hover:bg-primary hover:text-primary-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:opacity-90",
-        ghost: 
-          "hover:bg-muted hover:text-foreground",
-        link: 
-          "text-primary underline-offset-4 hover:underline",
-        gold:
-          "bg-gold text-navy hover:bg-gold-dark shadow-sm hover:shadow-md font-semibold",
-        "gold-outline":
-          "border-2 border-gold bg-transparent text-gold hover:bg-gold/10 font-semibold",
-        inverse:
-          "bg-ivory text-navy hover:bg-ivory/90 border border-sand font-semibold",
-        hero:
-          "bg-gold text-navy hover:bg-gold-dark shadow-md hover:shadow-lg font-semibold tracking-wide",
-        "hero-outline":
-          "border border-ivory/30 bg-transparent text-ivory hover:bg-ivory/10 font-medium",
-      },
-      size: {
-        default: "h-11 px-6 py-2",
-        sm: "h-9 rounded-md px-4 text-xs",
-        lg: "h-12 rounded-md px-8 text-base",
-        xl: "h-14 rounded-md px-10 text-lg",
-        icon: "h-10 w-10",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-);
+const base =
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[var(--ease-out-soft)] disabled:pointer-events-none disabled:opacity-50 active:translate-y-px";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+const variants: Record<Variant, string> = {
+  primary: "bg-ink-950 text-paper hover:bg-ink-800 shadow-[0_1px_0_rgb(255_255_255/0.08)_inset]",
+  verified: "bg-verified-700 text-white hover:bg-verified-800",
+  secondary: "border border-stone-300 bg-white/70 text-ink-950 hover:border-ink-950 hover:bg-white",
+  ghost: "text-ink-900 hover:bg-stone-100",
+  inverse: "bg-paper text-ink-950 hover:bg-white",
+  link: "text-verified-700 underline-offset-4 hover:underline px-0! h-auto!",
+};
+
+const sizes: Record<Size, string> = {
+  sm: "h-9 px-3.5 text-sm rounded-[9px]",
+  md: "h-11 px-5 text-[0.9375rem] rounded-[var(--radius-control)]",
+  lg: "h-13 px-7 text-base rounded-[12px]",
+};
+
+export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
+  return cn(base, variants[variant], sizes[size], className);
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
+type CommonProps = { variant?: Variant; size?: Size; className?: string; children: ReactNode };
+
+export function Button({ variant, size, className, ...rest }: CommonProps & ComponentProps<"button">) {
+  return <button className={buttonClass(variant, size, className)} {...rest} />;
+}
+
+export function ButtonLink({
+  variant,
+  size,
+  className,
+  href,
+  external,
+  ...rest
+}: CommonProps & { href: string; external?: boolean } & Omit<ComponentProps<"a">, "href">) {
+  if (external || href.startsWith("http") || href.startsWith("tel:") || href.startsWith("mailto:")) {
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
+      <a
+        href={href}
+        className={buttonClass(variant, size, className)}
+        {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...rest}
       />
     );
   }
-);
-Button.displayName = "Button";
-
-export { Button, buttonVariants };
+  return <Link href={href} className={buttonClass(variant, size, className)} {...rest} />;
+}

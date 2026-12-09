@@ -1,0 +1,30 @@
+import { jobAuthorised } from "@/lib/jobs";
+import { notifyExpiring } from "@/lib/notify";
+import { supabaseAdmin } from "@/lib/supabase/server";
+
+/** Daily: expire listings whose period ran out, then remind listers 7 days and 1 day ahead. */
+export async function POST(request: Request) {
+  if (!jobAuthorised(request)) return new Response("forbidden", { status: 403 });
+  const db = supabaseAdmin();
+  const { data: expired, error } = await db.rpc("expire_listings");
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+
+  let reminders = 0;
+  const now = Date.now();
+  for (const days of [7, 1]) {
+    const from = new Date(now + (days - 1) * 86_400_000).toISOString();
+    const to = new Date(now + days * 86_400_000).toISOString();
+    const { data: due } = await db.from("listings").select("id, title, expires_at, lister_id").eq("status", "live").gte("expires_at", from).lt("expires_at", to);
+    for (const l of due ?? []) {
+      const template = `expiry_reminder_${days}d`;
+      const { count } = await db.from("notifications_log").select("id", { count: "exact", head: true })
+        .eq("template", template).eq("related_id", l.id).gte("created_at", new Date(now - 3 * 86_400_000).toISOString());
+      if (count) continue; // already reminded
+      const { data: p } = await db.from("profiles").select("email, full_name").eq("user_id", l.lister_id).single();
+      if (!p) continue;
+      await notifyExpiring(db, { email: p.email, name: p.full_name }, l, days);
+      reminders++;
+    }
+  }
+  return Response.json({ expired, reminders });
+}

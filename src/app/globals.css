@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/*
+ * Therizo design system — tokens.
+ * Palette: deep ink navy (continuity with the old brand #081A2F), warm ivory
+ * paper, stone neutrals, one trust colour (verified emerald) and a brass accent
+ * reserved for Therizo Owned. All text pairs meet WCAG AA (checked in the
+ * design-system page notes).
+ */
+@theme {
+  --font-display: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink-950: #0a1622;
+  --color-ink-900: #0f2233;
+  --color-ink-800: #1a3247;
+  --color-ink-700: #2b455c;
+  --color-ink-600: #4a5b6b;
+  --color-ink-400: #8a97a3;
+  --color-ink-200: #c9d0d6;
+
+  --color-paper: #faf8f4;
+  --color-stone-100: #f3efe7;
+  --color-stone-200: #e7e1d5;
+  --color-stone-300: #d6cdbd;
+  --color-stone-500: #a89c86;
+
+  --color-verified-800: #174b38;
+  --color-verified-700: #1e5e46;
+  --color-verified-100: #dcebe2;
+  --color-verified-50: #eef5f0;
+
+  --color-brass-700: #7d5c2e;
+  --color-brass-500: #b08a4e;
+  --color-brass-100: #f1e7d6;
+
+  --color-danger-700: #a3352b;
+  --color-danger-50: #fbeeec;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+
+  --shadow-card: 0 1px 2px rgb(10 22 34 / 0.04), 0 8px 24px -12px rgb(10 22 34 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(10 22 34 / 0.05), 0 18px 40px -16px rgb(10 22 34 / 0.22);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 0.7s var(--ease-out-soft) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-paper text-ink-900 font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-verified-700);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-verified-100);
+    color: var(--color-ink-950);
+  }
+}
+
+@layer components {
+  /* Display type scale (serif). Fluid between mobile and desktop. */
+  .t-display-xl { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem); line-height: 0.98; letter-spacing: -0.02em; }
+  .t-display-lg { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem); line-height: 1.02; letter-spacing: -0.015em; }
+  .t-display-md { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.875rem, 1.4rem + 1.9vw, 2.75rem); line-height: 1.08; letter-spacing: -0.01em; }
+  .t-display-sm { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); line-height: 1.15; }
+  .t-eyebrow { font-size: 0.75rem; line-height: 1rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .t-lead { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.6; }
+
+  /* Long-form reading (guides, legal). */
+  .prose-therizo { color: var(--color-ink-800); font-size: 1.0625rem; line-height: 1.75; }
+  .prose-therizo > * + * { margin-top: 1.1em; }
+  .prose-therizo h2 { font-family: var(--font-display); font-size: 1.875rem; line-height: 1.15; color: var(--color-ink-950); margin-top: 2.2em; }
+  .prose-therizo h3 { font-weight: 700; font-size: 1.125rem; color: var(--color-ink-950); margin-top: 1.8em; }
+  .prose-therizo ul { list-style: disc; padding-left: 1.25rem; }
+  .prose-therizo ol { list-style: decimal; padding-left: 1.25rem; }
+  .prose-therizo li + li { margin-top: 0.4em; }
+  .prose-therizo a { color: var(--color-verified-700); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-therizo strong { color: var(--color-ink-950); }
+
+  .hairline { border-color: var(--color-stone-200); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes slideup { from { transform: translateY(100%); } to { transform: none; } }
