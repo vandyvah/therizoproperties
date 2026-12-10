@@ -10,7 +10,7 @@ export { toTermiiNumber };
  * and to notifications_log with status "logged", so tests and demos never reach
  * a real person.
  */
-export interface OutboundEmail { to: string; subject: string; text: string; template: string; relatedId?: string }
+export interface OutboundEmail { to: string; subject: string; text: string; template: string; relatedId?: string; headers?: Record<string, string> }
 export interface OutboundSms { to: string; text: string; template: string; relatedId?: string }
 
 const FROM = process.env.EMAIL_FROM ?? "Therizo <hello@therizoproperties.com>";
@@ -30,7 +30,7 @@ export async function sendEmail(db: SupabaseClient | null, m: OutboundEmail): Pr
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [m.to], subject: m.subject, text: m.text }),
+      body: JSON.stringify({ from: FROM, to: [m.to], subject: m.subject, text: m.text, ...(m.headers ? { headers: m.headers } : {}) }),
     });
     const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
     await log(db, { channel: "email", recipient: m.to, template: m.template, status: res.ok ? "sent" : "failed", provider_id: body.id ?? null, error: res.ok ? null : body.message ?? String(res.status), related_id: m.relatedId ?? null });

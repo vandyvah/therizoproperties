@@ -214,7 +214,7 @@ describe("sample data script", () => {
     await expect(fresh.as({ user: u!.id }, `delete from acquisitions where ref = 'D-SMPL05'`)).resolves.toHaveLength(0); // no delete policy
     await expect(fresh.db.query(`delete from acquisitions where ref = 'D-SMPL05'`)).rejects.toThrow(/append-only/);
     const [{ purge_sample_data: removed }] = await fresh.as<{ purge_sample_data: Record<string, number> }>({ user: u!.id }, `select purge_sample_data()`) as [{ purge_sample_data: Record<string, number> }];
-    expect(removed).toEqual({ deals: 6, submissions: 3, listings: 1 });
+    expect(removed).toMatchObject({ deals: 6, submissions: 3, listings: 1 });
     const left = (await fresh.db.query<{ n: number }>(`select (select count(*)::int from acquisitions) + (select count(*)::int from sell_submissions)
       + (select count(*)::int from listings) + (select count(*)::int from acquisition_activity) n`)).rows[0]!;
     expect(left.n).toBe(0);

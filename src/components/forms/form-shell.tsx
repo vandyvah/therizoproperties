@@ -5,6 +5,7 @@ import { CircleCheck, Info } from "lucide-react";
 import type { FormState } from "@/lib/forms";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { Turnstile } from "./turnstile";
 
 type Action = (state: FormState, fd: FormData) => Promise<FormState>;
 
@@ -23,12 +24,15 @@ export function FormShell({
   children,
   className,
   submitClassName,
+  turnstile = false,
 }: {
   action: Action;
   submitLabel: string;
   children: (errors: Record<string, string>) => ReactNode;
   className?: string;
   submitClassName?: string;
+  /** Adds the Cloudflare bot check (the server action must verify it). */
+  turnstile?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, { ok: false });
   const errors = state.errors ?? {};
@@ -56,6 +60,7 @@ export function FormShell({
         </label>
       </div>
       {children(errors)}
+      {turnstile && <Turnstile />}
       {state.message && !state.ok && (
         <p role="alert" className="flex items-center gap-2 text-sm font-medium text-danger-700">
           <Info className="size-4" aria-hidden /> {state.message}

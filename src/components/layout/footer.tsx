@@ -86,7 +86,7 @@ export function SiteFooter() {
           <div className="flex gap-5">
             <Link href="/privacy" className="hover:text-paper">Privacy</Link>
             <Link href="/terms" className="hover:text-paper">Terms</Link>
-            <span>© {new Date().getFullYear()} {SITE.legalName}</span>
+            <span>© {new Date().getFullYear()} {SITE.legalName} · RC {SITE.rcNumber}</span>
           </div>
         </div>
       </div>

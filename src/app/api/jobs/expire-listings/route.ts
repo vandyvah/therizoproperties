@@ -4,7 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 
 /**
  * Daily: expire listings whose period ran out, remind listers 7 days and 1 day ahead, and
- * delete Sell to Therizo submissions past their retention period (NDPA), photos first.
+ * delete Sell to Therizo submissions past their retention period (NDPA), photos first, and
+ * closed inbox items past theirs.
  */
 export async function POST(request: Request) {
   if (!jobAuthorised(request)) return new Response("forbidden", { status: 403 });
@@ -39,5 +40,9 @@ export async function POST(request: Request) {
     const { error: delErr } = await db.from("sell_submissions").delete().eq("id", s.id);
     if (!delErr) purged++;
   }
-  return Response.json({ expired, reminders, purged });
+  // Closed inbox items past the retention period (NDPA).
+  const { data: inboxPurged } = await db.rpc("purge_closed_inbox");
+  // Sonar leads untouched for the outreach retention period (opt-outs stay suppressed).
+  const { data: outreachPurged } = await db.rpc("purge_old_outreach");
+  return Response.json({ expired, reminders, purged, inboxPurged, outreachPurged });
 }

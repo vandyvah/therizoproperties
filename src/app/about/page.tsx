@@ -40,6 +40,7 @@ export default function AboutPage() {
             <p className="t-eyebrow text-brass-500">The company</p>
             <dl className="mt-6 space-y-5 text-[0.9375rem]">
               <div><dt className="text-ink-400">Legal name</dt><dd className="mt-1 text-paper">{SITE.legalName}</dd></div>
+              <div><dt className="text-ink-400">Registration</dt><dd className="mt-1 text-paper">RC {SITE.rcNumber} (Corporate Affairs Commission), incorporated 12 January 2026</dd></div>
               <div><dt className="text-ink-400">Head office</dt><dd className="mt-1 text-paper">{addressLine()}</dd></div>
               <div><dt className="text-ink-400">Coverage</dt><dd className="mt-1 text-paper">Abuja (live), then Lagos and Port Harcourt</dd></div>
               <div><dt className="text-ink-400">Contact</dt><dd className="mt-1 text-paper">{SITE.phone} · {SITE.email}</dd></div>

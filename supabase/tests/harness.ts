@@ -12,6 +12,8 @@ import { PGlite } from "@electric-sql/pglite";
 const MIGRATIONS = [
   "20261209120000_platform_listings_payments_verification.sql",
   "20261210120000_platform_distressed.sql",
+  "20261211120000_platform_sonar.sql",
+  "20261211120100_platform_inbox.sql",
 ];
 
 const SUPABASE_STANDINS = `
@@ -57,6 +59,8 @@ grant execute on function public.fulfil_order(text, text, text, bigint, text, te
 grant execute on function public.refresh_listing_status(uuid) to service_role;
 grant execute on function public.expire_listings() to service_role;
 grant execute on function public.expired_sell_submissions() to service_role;
+grant execute on function public.purge_closed_inbox() to service_role;
+grant execute on function public.purge_old_outreach() to service_role;
 `;
 
 export type Who = "anon" | "service" | { user: string };

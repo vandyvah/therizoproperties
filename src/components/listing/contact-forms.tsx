@@ -37,7 +37,7 @@ export function ListingContactForms({ listingId, defaultMessage, minDate }: { li
       </div>
 
       <div id="panel-enquire" role="tabpanel" aria-labelledby="tab-enquire" hidden={tab !== "enquire"}>
-        <FormShell action={submitEnquiry} submitLabel="Send enquiry" submitClassName="w-full">
+        <FormShell turnstile action={submitEnquiry} submitLabel="Send enquiry" submitClassName="w-full">
           {(e) => (
             <>
               <input type="hidden" name="listingId" value={listingId} />
@@ -61,7 +61,7 @@ export function ListingContactForms({ listingId, defaultMessage, minDate }: { li
       </div>
 
       <div id="panel-inspect" role="tabpanel" aria-labelledby="tab-inspect" hidden={tab !== "inspect"}>
-        <FormShell action={submitInspection} submitLabel="Request inspection" submitClassName="w-full">
+        <FormShell turnstile action={submitInspection} submitLabel="Request inspection" submitClassName="w-full">
           {(e) => (
             <>
               <input type="hidden" name="listingId" value={listingId} />
@@ -121,7 +121,7 @@ export function ReportListingButton({ listingId }: { listingId: string }) {
             </Dialog.Close>
           </div>
           <Dialog.Description className="mb-5 text-sm text-ink-600">Something wrong? Our verification team reviews every report and can take a listing down while we check.</Dialog.Description>
-          <FormShell action={submitReport} submitLabel="Send report" submitClassName="w-full">
+          <FormShell turnstile action={submitReport} submitLabel="Send report" submitClassName="w-full">
             {(e) => (
               <>
                 <input type="hidden" name="listingId" value={listingId} />

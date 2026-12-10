@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { supabaseServer } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/urls";
 
 /** Email confirmation link → session → phone verification (the next step for a new lister). */
 export async function GET(request: NextRequest) {
@@ -12,5 +13,7 @@ export async function GET(request: NextRequest) {
   let ok = false;
   if (tokenHash && type) ok = !(await sb.auth.verifyOtp({ type, token_hash: tokenHash })).error;
   else if (code) ok = !(await sb.auth.exchangeCodeForSession(code)).error;
-  return NextResponse.redirect(new URL(ok ? "/account/verify-phone" : "/sign-in?error=link", url.origin));
+  const next = safeNext(url.searchParams.get("next"));
+  const after = `/account/verify-phone${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`;
+  return NextResponse.redirect(new URL(ok ? after : "/sign-in?error=link", url.origin));
 }

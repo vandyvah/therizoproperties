@@ -7,7 +7,7 @@ import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 
 export function ContactForm({ defaultTopic = "buying" }: { defaultTopic?: string }) {
   return (
-    <FormShell action={submitContact} submitLabel="Send message" submitClassName="sm:self-start">
+    <FormShell turnstile action={submitContact} submitLabel="Send message" submitClassName="sm:self-start">
       {(e) => (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -44,7 +44,7 @@ export function ContactForm({ defaultTopic = "buying" }: { defaultTopic?: string
 
 export function FraudReportForm() {
   return (
-    <FormShell action={submitFraudReport} submitLabel="Send report" submitClassName="sm:self-start">
+    <FormShell turnstile action={submitFraudReport} submitLabel="Send report" submitClassName="sm:self-start">
       {(e) => (
         <>
           <Field label="What happened?" htmlFor="f-what" error={e.what} hint="Include names, phone numbers, account numbers or links the scammer used. Don't include your own passwords or PINs.">
@@ -64,7 +64,7 @@ export function FraudReportForm() {
 
 export function MaterialsForm() {
   return (
-    <FormShell action={submitMaterials} submitLabel="Request a quote" submitClassName="sm:self-start">
+    <FormShell turnstile action={submitMaterials} submitLabel="Request a quote" submitClassName="sm:self-start">
       {(e) => (
         <>
           <div className="grid gap-4 sm:grid-cols-2">

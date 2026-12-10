@@ -6,6 +6,9 @@
 export const SITE = {
   name: "Therizo",
   legalName: "Therizo Property Development Ltd",
+  /** Corporate Affairs Commission registration (owner, 2026-12-10). */
+  rcNumber: "9201328",
+  incorporated: "2026-01-12",
   /** Leadership, as confirmed by the owner on 2026-12-10. */
   founder: { name: "Viktor Uzoukwu", role: "President & Founder" },
   ceo: { name: "Adebayo Solomon Aroyehun", role: "Chief Executive Officer" },

@@ -28,19 +28,19 @@ export default function PrivacyPage() {
           <li><strong>Enquiries and inspection requests</strong>: your name, contact details and message, to pass to the lister and arrange viewings (your consent and our legitimate interest in running the platform).</li>
           <li><strong>Lister accounts</strong>: identity, contact and company details, agent registration numbers, title documents and payment records, to verify properties and provide the service (contract and legal obligation).</li>
           <li><strong>Sell to Therizo submissions</strong>: your details, the property&apos;s and any photos you send, to review it and make an offer (your consent). Only Therizo staff see them; your photos are never published.</li>
-          <li><strong>Owner outreach</strong>: where we find a property publicly advertised for sale, we may record the contact details the owner or agent published for that sale and contact them once about listing or selling to us. Every message identifies Therizo, says why we are writing and lets you opt out permanently (legitimate interest). We never post such a property without the owner&apos;s recorded consent.</li>
+          <li><strong>Owner outreach</strong>: where we find a property publicly advertised for sale, we may record the contact details the owner or agent published for that sale, with the page where they were published, and write to them about listing or selling to us. We also write to building-product makers at the business addresses on their own websites. Messages may be sent automatically, within daily limits and outside night-time hours. Every message identifies Therizo, says why we are writing and lets you opt out permanently, and we stop at once when you do (legitimate interest). We never post such a property without the owner&apos;s recorded consent, and we never reuse photos from the advert.</li>
           <li><strong>Site usage</strong>: pages viewed and approximate location (country), to improve the site, using first-party analytics. We do not sell personal data.</li>
         </ul>
 
         <h2>Who we share it with</h2>
-        <p>The lister of a property you enquire about; and service providers who process data for us under contract: hosting and database (Vercel, Supabase), email (Resend), payments (Paystack), SMS and WhatsApp messaging providers, and an AI provider used to help staff draft messages and summaries (staff review everything before it is sent). Some providers store data outside Nigeria; we rely on the transfer safeguards the NDPA allows.</p>
+        <p>The lister of a property you enquire about; and service providers who process data for us under contract: hosting and database (Vercel, Supabase), email (Resend), payments (Paystack), SMS and WhatsApp messaging providers, and an AI provider (OpenAI) that writes drafts of messages and short summaries from the property details only: it never receives your email address or phone number. Some providers store data outside Nigeria; we rely on the transfer safeguards the NDPA allows.</p>
 
         <h2>How long we keep it</h2>
         <ul>
-          <li>Enquiries: 24 months after the last contact.</li>
+          <li>Enquiries, reports and other messages to us: deleted 24 months after we close them.</li>
           <li>Sell to Therizo submissions we don&apos;t take forward: deleted with their photos 24 months after you send them. If we buy the property, the records are kept as purchase records.</li>
           <li>Lister accounts and verification records: for the life of the account plus 6 years, for legal and audit purposes.</li>
-          <li>Outreach records: 12 months, except opt-outs, which we keep permanently so we never contact you again.</li>
+          <li>Outreach records: deleted after 12 months without activity, unless they led to a listing or a purchase. Opt-outs are kept permanently, as a one-way code rather than your address, so we never contact you again.</li>
           <li>Payment records: as tax law requires.</li>
         </ul>
 

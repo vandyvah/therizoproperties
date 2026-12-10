@@ -1,5 +1,6 @@
 "use server";
 
+import { safeNext } from "@/lib/urls";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -18,7 +19,6 @@ import { absoluteUrl } from "@/lib/site";
 import { slugify } from "@/lib/urls";
 
 const NOT_READY: FormState = { ok: false, message: "Accounts are not switched on in this preview build yet." };
-const safeNext = (n: FormDataEntryValue | null) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/account");
 
 // ---------------------------------------------------------------- sign up / in / out
 export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
@@ -36,7 +36,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     email: v.email,
     password: v.password,
     options: {
-      emailRedirectTo: absoluteUrl("/auth/confirm"),
+      emailRedirectTo: absoluteUrl(`/auth/confirm${safeNext(fd.get("next")) !== "/account" ? `?next=${encodeURIComponent(safeNext(fd.get("next")))}` : ""}`),
       data: { full_name: v.full_name, phone: toTermiiNumber(v.phone), account_type: v.account_type, company: v.company ?? "" },
     },
   });

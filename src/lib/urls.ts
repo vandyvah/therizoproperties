@@ -27,3 +27,7 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/** A same-site path to return to after sign-in or sign-up; anything else becomes /account. */
+export const safeNext = (n: unknown): string =>
+  typeof n === "string" && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") ? n : "/account";

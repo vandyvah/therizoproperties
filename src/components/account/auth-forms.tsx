@@ -24,11 +24,12 @@ export function SignInForm({ next }: { next?: string }) {
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ next }: { next?: string }) {
   return (
     <FormShell action={signUp} submitLabel="Create account">
       {(e) => (
         <>
+          {next && <input type="hidden" name="next" value={next} />}
           <Field label="I am" htmlFor="su-type" error={e.account_type}>
             <Select id="su-type" name="account_type" defaultValue="" aria-invalid={!!e.account_type}>
               <option value="" disabled>Choose one</option>

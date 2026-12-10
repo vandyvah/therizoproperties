@@ -49,6 +49,8 @@ export function organizationSchema(): Json {
     "@id": ORG_ID,
     name: SITE.legalName,
     legalName: SITE.legalName,
+    foundingDate: SITE.incorporated,
+    identifier: { "@type": "PropertyValue", propertyID: "CAC RC number", value: SITE.rcNumber },
     founder: { "@type": "Person", name: SITE.founder.name, jobTitle: SITE.founder.role },
     employee: [{ "@type": "Person", name: SITE.ceo.name, jobTitle: SITE.ceo.role }],
     alternateName: [SITE.alternateName, SITE.name],

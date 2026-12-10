@@ -18,3 +18,14 @@ describe("listing URLs", () => {
     expect(slugify("Governor's Consent – Lekki Phase 1")).toBe("governors-consent-lekki-phase-1");
   });
 });
+
+describe("safeNext", () => {
+  it("keeps same-site paths and rejects everything else", async () => {
+    const { safeNext } = await import("./urls");
+    expect(safeNext("/consent/abc")).toBe("/consent/abc");
+    expect(safeNext("//evil.com")).toBe("/account");
+    expect(safeNext("/\\evil.com")).toBe("/account");
+    expect(safeNext("https://evil.com")).toBe("/account");
+    expect(safeNext(null)).toBe("/account");
+  });
+});

@@ -119,3 +119,46 @@ export async function notifyStaffOwnedListing(db: SupabaseClient | null, deal: {
 Verify it: ${absoluteUrl(`/command-center/verification/${deal.listingId}`)}`,
   });
 }
+
+const INBOX_LABEL: Record<string, string> = {
+  enquiry: "Enquiry", inspection: "Inspection request", listing_report: "Listing report", fraud_report: "Fraud report", contact: "Contact message", materials: "Materials request",
+};
+
+/** Public forms: the lister gets enquiries about their live listing; staff get everything. */
+export async function notifyInbox(
+  db: SupabaseClient,
+  item: { id: string; ref: string; kind: string; name?: string | null; email?: string | null; phone?: string | null; topic?: string | null; body: string; listingTitle: string | null },
+  lister: { email: string; name: string } | null,
+) {
+  const label = INBOX_LABEL[item.kind] ?? "Message";
+  const who = [item.name, item.email, item.phone].filter(Boolean).join(" · ");
+  if (lister) {
+    await sendEmail(db, {
+      to: lister.email,
+      template: `lister_${item.kind}`,
+      relatedId: item.id,
+      subject: `${label} for "${item.listingTitle}"`,
+      text: `Hello ${lister.name},\n\n${item.name ?? "Someone"} ${item.kind === "inspection" ? "would like to inspect" : "has asked about"} your listing "${item.listingTitle}".\n\n${item.body}\n\nContact them: ${who}\n\nReply to them directly. Therizo never asks buyers to pay before an inspection, and neither should you.${sign}`,
+    });
+  }
+  if (item.email) {
+    await sendEmail(db, {
+      to: item.email,
+      template: `ack_${item.kind}`,
+      relatedId: item.id,
+      subject: `We have your ${label.toLowerCase()} (${item.ref})`,
+      text: `Hello${item.name ? ` ${item.name}` : ""},\n\nThank you. Your reference is ${item.ref}. ${
+        item.kind === "listing_report" || item.kind === "fraud_report" ? "Our verification team reviews every report, usually within one working day."
+          : lister ? "We've passed your message to the lister, who will contact you directly."
+          : "We reply within one working day."
+      }\n\nTherizo will never ask you to pay a deposit to view a property.${sign}`,
+    });
+  }
+  await sendEmail(db, {
+    to: STAFF_INBOX,
+    template: `staff_${item.kind}`,
+    relatedId: item.id,
+    subject: `${label}${item.listingTitle ? `: ${item.listingTitle}` : ""} (${item.ref})`,
+    text: `${who || "Anonymous"}${item.topic ? `\nTopic: ${item.topic}` : ""}\n\n${item.body}\n\nOpen the inbox: ${absoluteUrl(`/command-center/inbox/${item.id}`)}`,
+  });
+}

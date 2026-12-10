@@ -57,3 +57,9 @@ export function one<T>(x: T | T[] | null | undefined): T | null {
 export function daysSince(iso: string | null | undefined): number {
   return iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)) : 0;
 }
+
+/** ISO timestamp n days before now. */
+export const isoDaysAgo = (days: number): string => new Date(Date.now() - days * 86_400_000).toISOString();
+
+/** The calendar date in Lagos (UTC+1, no daylight saving) as YYYY-MM-DD. */
+export const lagosDate = (d: Date | string = new Date()): string => new Date(new Date(d).getTime() + 3_600_000).toISOString().slice(0, 10);
