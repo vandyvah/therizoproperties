@@ -36,7 +36,7 @@ export default async function HomePage() {
     <>
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden bg-ink-950">
-        <Image src={hero.src} alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[50%_55%]" />
+        <Image src={hero.src} alt="" fill preload fetchPriority="high" sizes="100vw" className="-z-10 object-cover object-[50%_55%]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(10_22_34/0.30)_0%,rgb(10_22_34/0.15)_35%,rgb(10_22_34/0.85)_100%)]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(10_22_34/0.78)_0%,rgb(10_22_34/0.45)_45%,rgb(10_22_34/0)_75%)]" />
         <Container className="flex min-h-[640px] flex-col justify-end pb-14 pt-28 sm:min-h-[720px] sm:pb-20">

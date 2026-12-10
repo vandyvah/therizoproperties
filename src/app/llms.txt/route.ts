@@ -4,6 +4,7 @@ import { CITIES } from "@/data/places";
 import { GUIDES } from "@/content/guides";
 import { absoluteUrl } from "@/lib/site";
 import { cityPath, guidePath } from "@/lib/urls";
+import { reportPath } from "@/lib/price-report";
 
 export const revalidate = 86400;
 
@@ -30,6 +31,7 @@ export function GET() {
     `- [List your property](${absoluteUrl("/list-your-property")}): verification and listing plans`,
     `- [Sell to Therizo](${absoluteUrl("/sell-to-therizo")}): Therizo buys properties directly`,
     `- [Buying from abroad](${absoluteUrl("/diaspora")}): guidance for diaspora buyers`,
+    ...CITIES.filter((c) => c.status === "live").map((c) => `- [${c.name} property price report](${absoluteUrl(reportPath(c.slug))}): median asking prices of verified listings by area and bedrooms, with the method and a monthly archive`),
     `- [About](${absoluteUrl("/about")}) · [Contact](${absoluteUrl("/contact")}) · [FAQ](${absoluteUrl("/faq")})`,
     "",
     "## Buyer guides",

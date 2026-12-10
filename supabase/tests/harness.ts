@@ -14,6 +14,7 @@ const MIGRATIONS = [
   "20261210120000_platform_distressed.sql",
   "20261211120000_platform_sonar.sql",
   "20261211120100_platform_inbox.sql",
+  "20261212120000_platform_public_site.sql",
 ];
 
 const SUPABASE_STANDINS = `

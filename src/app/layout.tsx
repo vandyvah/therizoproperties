@@ -7,6 +7,7 @@ import { organizationSchema, websiteSchema } from "@/lib/seo";
 import { CurrencyProvider } from "@/components/currency";
 import { SiteHeader } from "@/components/layout/header";
 import { SiteFooter } from "@/components/layout/footer";
+import { usingSampleListings } from "@/lib/listings";
 import { JsonLd } from "@/components/seo/json-ld";
 
 const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument-serif", display: "swap" });
@@ -38,9 +39,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <CurrencyProvider rates={SAMPLE_RATES}>
-          <div className="bg-ink-950 px-4 py-2 text-center text-xs font-medium text-ink-200">
-            Preview build · every listing shown is <strong className="text-paper">sample data</strong> for design review.
-          </div>
+          {usingSampleListings() && (
+            <div className="bg-ink-950 px-4 py-2 text-center text-xs font-medium text-ink-200">
+              Preview build · every listing shown is <strong className="text-paper">sample data</strong> for design review.
+            </div>
+          )}
           <SiteHeader />
           <main id="main">{children}</main>
           <SiteFooter />

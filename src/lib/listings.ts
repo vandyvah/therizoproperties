@@ -1,10 +1,12 @@
 /**
- * Listing queries. Phase 1 reads the sample data; Phase 2 replaces the body of
- * these functions with Supabase queries against the public (RLS-filtered)
- * listings view. Pages only ever call these functions.
+ * Listing queries. With Supabase configured they read the public_listings view
+ * (live, verified, paid listings only: the rule is enforced in the database).
+ * Without it (design previews) they read the clearly marked sample data.
+ * Pages only ever call these functions.
  */
 import { z } from "zod";
 import { SAMPLE_LISTINGS } from "@/data/sample-listings";
+import { supabaseConfigured } from "./supabase/config";
 import { AREAS } from "@/data/places";
 import type { Listing, PropertyType } from "./types";
 
@@ -65,13 +67,24 @@ export function hasActiveFilters(f: Filters): boolean {
   return Boolean(f.q || f.area || f.purpose || f.type || f.minPrice || f.maxPrice || f.beds || f.owned || f.sort !== "newest" || f.page > 1);
 }
 
-/** Only live listings are ever returned: in Phase 2 this is enforced by RLS, here by the same rule in code. */
+/** True when the site shows the built-in sample listings (no database connected). */
+export const usingSampleListings = () => !supabaseConfigured();
+
+/** Only live listings are ever returned: from the database the view enforces it, for samples this same rule in code. */
 function isLive(l: Listing, now: Date): boolean {
   return new Date(l.expiresAt) > now && new Date(l.verification.nextReviewDue) > now;
 }
 
-function allLive(now = new Date()): Listing[] {
-  return SAMPLE_LISTINGS.filter((l) => isLive(l, now));
+async function allLive(now = new Date()): Promise<Listing[]> {
+  if (usingSampleListings()) return SAMPLE_LISTINGS.filter((l) => isLive(l, now));
+  const { cachedPublicListings } = await import("./listings-db");
+  try {
+    return await cachedPublicListings();
+  } catch (e) {
+    // A failed read is not cached: the next request tries again. Show no listings rather than an error page.
+    console.error("[listings] public read failed", e);
+    return [];
+  }
 }
 
 export function matches(l: Listing, f: Filters): boolean {
@@ -115,30 +128,30 @@ export interface SearchResult {
 }
 
 export async function searchListings(f: Filters, now = new Date()): Promise<SearchResult> {
-  const filtered = sortListings(allLive(now).filter((l) => matches(l, f)), f.sort);
+  const filtered = sortListings((await allLive(now)).filter((l) => matches(l, f)), f.sort);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(f.page, pages);
   return { items: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: filtered.length, page, pages };
 }
 
 export async function getListingById(id: string): Promise<Listing | undefined> {
-  return allLive().find((l) => l.id === id);
+  return (await allLive()).find((l) => l.id === id);
 }
 
 export async function getFeatured(limit = 6): Promise<Listing[]> {
-  return allLive()
+  return (await allLive())
     .filter((l) => l.featured && l.city === "abuja")
     .sort((a, b) => b.listedAt.localeCompare(a.listedAt))
     .slice(0, limit);
 }
 
 export async function getTherizoOwned(): Promise<Listing[]> {
-  return allLive().filter((l) => l.therizoOwned);
+  return (await allLive()).filter((l) => l.therizoOwned);
 }
 
 export async function getListingsIn(city: string, area?: string): Promise<Listing[]> {
   return sortListings(
-    allLive().filter((l) => l.city === city && (!area || l.area === area)),
+    (await allLive()).filter((l) => l.city === city && (!area || l.area === area)),
     "newest",
   );
 }
@@ -147,7 +160,7 @@ export async function getSimilar(l: Listing, limit = 3): Promise<Listing[]> {
   const score = (o: Listing) =>
     (o.area === l.area ? 3 : 0) + (o.type === l.type ? 2 : 0) + (o.purpose === l.purpose ? 2 : 0) -
     Math.abs(Math.log(o.priceNgn / l.priceNgn));
-  return allLive()
+  return (await allLive())
     .filter((o) => o.id !== l.id && o.city === l.city && o.purpose === l.purpose)
     .sort((a, b) => score(b) - score(a))
     .slice(0, limit);

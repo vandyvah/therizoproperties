@@ -35,7 +35,8 @@ export function ListingFacts({ l, className }: { l: Listing; className?: string 
 export function ListingCard({ l, priority = false, className }: { l: Listing; priority?: boolean; className?: string }) {
   const area = getArea(l.city, l.area);
   const city = getCity(l.city);
-  const photo = l.photos[0]!;
+  // Live listings have photos (3 are needed to submit); the placeholder covers one whose photos were removed later.
+  const photo = l.photos[0] ?? { src: "/placeholder.svg", alt: `No photo yet: ${l.title}` };
   return (
     <article className={cn("group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] ring-1 ring-stone-200/70 transition-shadow duration-300 hover:shadow-[var(--shadow-lift)]", className)}>
       <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
@@ -45,7 +46,8 @@ export function ListingCard({ l, priority = false, className }: { l: Listing; pr
           fill
           sizes="(min-width: 1240px) 400px, (min-width: 768px) 45vw, 92vw"
           className="object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.03]"
-          priority={priority}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
         />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">

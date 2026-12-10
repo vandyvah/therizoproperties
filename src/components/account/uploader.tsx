@@ -9,6 +9,7 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Field, Select } from "@/components/ui/form";
 import { DOC_TYPES } from "@/lib/listing-form";
 import { buttonClass } from "@/components/ui/button";
+import { shrink } from "@/lib/shrink-image";
 
 const safeName = (n: string) => n.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(-60) || "file";
 
@@ -32,7 +33,9 @@ export function Uploader({ listingId, kind, staff = false }: { listingId: string
     start(async () => {
       const sb = supabaseBrowser();
       let done = 0;
-      for (const file of Array.from(files)) {
+      for (const picked of Array.from(files)) {
+        // Photos are shrunk to 1600 px (~300 KB) before upload; documents are uploaded as they are.
+        const file = kind === "media" ? await shrink(picked) : picked;
         if (file.size > maxMb * 1024 * 1024) { setMessage(`${file.name} is larger than ${maxMb} MB.`); continue; }
         const path = `${listingId}/${kind === "document" ? `${docType}-` : ""}${crypto.randomUUID().slice(0, 8)}-${safeName(file.name)}`;
         const { error } = await sb.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });

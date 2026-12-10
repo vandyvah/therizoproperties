@@ -13,6 +13,8 @@ import { AREA_INDEX_MIN_LISTINGS, computeAreaStats, getListingsIn } from "@/lib/
 import { faqSchema, pageMetadata, placeSchema } from "@/lib/seo";
 import { areaPath, cityPath, listingPath } from "@/lib/urls";
 import { formatDate, formatNgn, formatNgnCompact } from "@/lib/format";
+import { reportPath } from "@/lib/price-report";
+import { sizedPhoto } from "@/lib/photo-url";
 
 type Props = { params: Promise<{ city: string; area: string }> };
 
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Verified properties for sale and rent in ${area.name}, ${city.name}`,
     description: `${area.summary} See verified listings, current price ranges from our own data and title notes for ${area.name}.`,
     path: areaPath(c, a),
-    image: listings[0]?.photos[0] ? `${listings[0].photos[0].src}?auto=format&fit=crop&w=1200&h=630&q=70` : undefined,
+    image: listings[0]?.photos[0] ? sizedPhoto(listings[0].photos[0].src, { w: 1200, h: 630 }) : undefined,
     noindex: listings.length < AREA_INDEX_MIN_LISTINGS,
   });
 }
@@ -80,7 +82,17 @@ export default async function AreaPage({ params }: Props) {
               </div>
             ))}
           </dl>
-          <p className="mt-3 px-1 text-xs text-ink-600">From Therizo&apos;s own verified listings, as of {asOf}. Asking prices, not sale prices.</p>
+          <p className="mt-3 px-1 text-xs text-ink-600">
+            From Therizo&apos;s own verified listings, as of {asOf}. Asking prices, not sale prices.
+            {city.status === "live" && (
+              <>
+                {" "}
+                <Link href={reportPath(city.slug)} className="font-semibold text-verified-700 underline underline-offset-2">
+                  {city.name} price report
+                </Link>
+              </>
+            )}
+          </p>
           </div>
         </header>
 

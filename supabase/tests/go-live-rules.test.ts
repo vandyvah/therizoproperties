@@ -210,3 +210,50 @@ describe("profiles", () => {
     await expect(t.as(lister, `update profiles set phone_verified_at = now() where user_id = $1`, [LISTER])).rejects.toThrow(/server only/);
   });
 });
+
+describe("public listings view (Phase 5)", () => {
+  const goLive = async (title: string) => {
+    const id = await newListing(title);
+    const { ref, total } = await order(id, ["verification", "list-60"]);
+    await pay(ref, total * 100);
+    await approve(id);
+    return id;
+  };
+
+  it("shows only public listings, without the address or the lister's account", async () => {
+    const live = await goLive("Four bedroom duplex for the public view");
+    const draft = await newListing("A draft that must stay hidden");
+    await t.db.query(`update listings set address_line = 'Plot 1, Secret Close' where id = $1`, [live]);
+    const rows = await t.as<Record<string, unknown>>("anon", `select * from public_listings where id = any($1)`, [[live, draft]]);
+    expect(rows.map((r) => r.id)).toEqual([live]);
+    const row = rows[0]!;
+    expect(row).not.toHaveProperty("address_line");
+    expect(row).not.toHaveProperty("lister_id");
+    expect(row.area_slug).toBe("gwarinpa");
+    expect(JSON.stringify(row)).not.toContain("Secret Close");
+    expect(JSON.stringify(row)).not.toContain("@test.ng");
+  });
+
+  it("names agents by company but never names a private owner", async () => {
+    const id = await goLive("Three bedroom terrace for the owner test");
+    const owner = await t.as<{ lister_name: string; lister_type: string }>("anon", `select lister_name, lister_type from public_listings where id = $1`, [id]);
+    expect(owner[0]).toEqual({ lister_name: "Private owner", lister_type: "owner" });
+    await t.db.query(`update profiles set account_type = 'agent', company = 'Sample Realty Ltd', agent_reg_body = 'ESVARBON', agent_reg_number = 'A/123' where user_id = $1`, [LISTER]);
+    const agent = await t.as<{ lister_name: string; lister_registration: string; lister_listings_count: number }>("anon",
+      `select lister_name, lister_registration, lister_listings_count from public_listings where id = $1`, [id]);
+    expect(agent[0]!.lister_name).toBe("Sample Realty Ltd");
+    expect(agent[0]!.lister_registration).toBe("ESVARBON A/123");
+    expect(agent[0]!.lister_listings_count).toBeGreaterThanOrEqual(2);
+    await t.db.query(`update profiles set account_type = null, company = null where user_id = $1`, [LISTER]);
+  });
+});
+
+describe("price report editions (Phase 5)", () => {
+  it("are public, written by the server only, and frozen once published", async () => {
+    await t.as("service", `insert into price_reports (city_slug, edition, listing_count, data, method_version) values ('abuja', '2026-11-01', 3, '{"areas": []}', 'v1')`);
+    expect(await t.as("anon", `select edition from price_reports where city_slug = 'abuja'`)).toHaveLength(1);
+    await expect(t.as(staff, `insert into price_reports (city_slug, edition, listing_count, data, method_version) values ('abuja', '2026-10-01', 1, '{}', 'v1')`)).rejects.toThrow();
+    await expect(t.as("service", `update price_reports set listing_count = 99 where city_slug = 'abuja'`)).rejects.toThrow();
+    await expect(t.as("service", `insert into price_reports (city_slug, edition, listing_count, data, method_version) values ('abuja', '2026-10-15', 1, '{}', 'v1')`)).rejects.toThrow();
+  });
+});

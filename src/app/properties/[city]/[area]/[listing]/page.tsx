@@ -19,6 +19,7 @@ import { areaPath, cityPath, listingPath, parseListingSegment } from "@/lib/urls
 import { TYPE_LABEL, formatArea, formatDate, formatNgnCompact, isoDateFromNow, priceSuffix } from "@/lib/format";
 import { listingSchema, pageMetadata } from "@/lib/seo";
 import { SITE, absoluteUrl, whatsappLink } from "@/lib/site";
+import { sizedPhoto } from "@/lib/photo-url";
 
 type Props = { params: Promise<{ city: string; area: string; listing: string }> };
 
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${what[0]!.toUpperCase()}${what.slice(1)} ${l.purpose === "rent" ? "for rent" : "for sale"} in ${area.name}, ${city.name} · ${formatNgnCompact(l.priceNgn)}`,
     description: `Verified ${what} in ${area.name}, ${city.name}. ${l.titleType}, registry-searched and inspected ${formatDate(l.verification.verifiedOn)}. ${l.description[0]}`.slice(0, 300),
     path: listingPath(l),
-    image: `${l.photos[0]!.src}?auto=format&fit=crop&w=1200&h=630&q=70`,
+    image: l.photos[0] ? sizedPhoto(l.photos[0].src, { w: 1200, h: 630 }) : undefined,
   });
 }
 
@@ -93,7 +94,7 @@ export default async function ListingPage({ params }: Props) {
             { name: `Ref ${l.id.toUpperCase()}`, path: canonical },
           ]}
         />
-        <Gallery photos={l.photos} title={l.title} />
+        {l.photos.length > 0 && <Gallery photos={l.photos} title={l.title} />}
 
         <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_380px] lg:gap-16">
           <div className="min-w-0">

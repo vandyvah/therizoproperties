@@ -8,6 +8,7 @@ import { formDataToObject, isBot, zodErrors, type FormState } from "@/lib/forms"
 import { listingSchema, signInSchema, signUpSchema, DOC_TYPES } from "@/lib/listing-form";
 import { getProfile, requireUser } from "@/lib/auth";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
+import { refreshPublicListings } from "@/lib/public-refresh";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { turnstileOk } from "@/lib/turnstile";
 import { sendSms, toTermiiNumber } from "@/lib/messaging";
@@ -146,6 +147,7 @@ export async function saveListing(_: FormState, fd: FormData): Promise<FormState
   if (typeof id === "string" && id) {
     const { error } = await sb.from("listings").update(row).eq("id", id).eq("lister_id", user.id);
     if (error) return { ok: false, message: error.message.includes("Verified details") ? error.message : "We couldn't save your changes. Please try again." };
+    await refreshPublicListings(); // a live listing's description or features may have changed
     redirect(`/account/listings/${id}?saved=1`);
   }
   const { data, error } = await sb.from("listings").insert({ ...row, lister_id: user.id }).select("id").single();
@@ -181,6 +183,7 @@ export async function setListingStatus(listingId: string, status: "withdrawn" | 
   const sb = await supabaseServer();
   const { error } = await sb.from("listings").update({ status }).eq("id", listingId).eq("lister_id", user.id);
   revalidatePath(`/account/listings/${listingId}`);
+  if (!error) await refreshPublicListings([listingId], { announce: true }); // a withdrawn listing leaves the site
   return error ? { ok: false, message: "That change isn't possible right now." } : { ok: true };
 }
 
@@ -200,6 +203,7 @@ export async function registerUpload(input: { listingId: string; kind: "media" |
     const { count } = await sb.from("listing_media").select("id", { count: "exact", head: true }).eq("listing_id", input.listingId);
     const { error } = await sb.from("listing_media").insert({ listing_id: input.listingId, path: input.path, alt: input.alt ?? "", position: count ?? 0, origin: "lister", uploaded_by: user.id });
     if (error) return { ok: false };
+    await refreshPublicListings();
   } else {
     if (!input.docType || !(input.docType in DOC_TYPES)) return { ok: false };
     const { error } = await sb.from("listing_documents").insert({ listing_id: input.listingId, doc_type: input.docType, path: input.path, file_name: input.fileName.slice(0, 200), uploaded_by: user.id });
@@ -215,6 +219,7 @@ export async function removeMedia(listingId: string, mediaId: string) {
   const { data } = await sb.from("listing_media").delete().eq("id", mediaId).eq("listing_id", listingId).select("path").single();
   if (data?.path) await sb.storage.from("listing-media").remove([data.path]);
   revalidatePath(`/account/listings/${listingId}`);
+  await refreshPublicListings();
 }
 
 // ---------------------------------------------------------------- checkout

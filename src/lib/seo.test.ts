@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GUIDES } from "@/content/guides";
 import { DIASPORA } from "@/content/diaspora";
 import { SAMPLE_LISTINGS } from "@/data/sample-listings";
-import { listingSchema, organizationSchema } from "./seo";
+import { clipDescription, listingSchema, organizationSchema } from "./seo";
 import { SITE } from "./site";
 import { renderIndex, renderUrlset, sitemapEntries } from "./sitemap";
 
@@ -50,12 +50,23 @@ describe("structured data", () => {
 describe("sitemaps", () => {
   it("index lists every sitemap", () => {
     const xml = renderIndex();
-    for (const n of ["pages", "listings", "areas", "guides"]) expect(xml).toContain(`/sitemaps/${n}.xml`);
+    for (const n of ["pages", "listings", "areas", "guides", "reports"]) expect(xml).toContain(`/sitemaps/${n}.xml`);
   });
   it("escapes XML and includes listing images", async () => {
     const entries = await sitemapEntries("listings");
     expect(entries.length).toBeGreaterThan(0);
     expect(entries[0]!.images!.length).toBeGreaterThan(0);
     expect(renderUrlset([{ loc: "https://x.test/a?b=1&c=2" }])).toContain("a?b=1&amp;c=2");
+  });
+});
+
+describe("meta descriptions", () => {
+  it("are clipped at a word to 158 characters", () => {
+    const long = "Verified 4-bed duplex in Gwarinpa, Abuja. ".repeat(8);
+    const c = clipDescription(long);
+    expect(c.length).toBeLessThanOrEqual(158);
+    expect(c.endsWith("…")).toBe(true);
+    expect(long.startsWith(c.slice(0, -1))).toBe(true);
+    expect(clipDescription("Short and fine.")).toBe("Short and fine.");
   });
 });

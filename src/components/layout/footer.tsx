@@ -26,6 +26,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     title: "Learn",
     links: [
       { href: "/guides", label: "Buyer guides" },
+      { href: "/reports", label: "Price reports" },
       { href: "/diaspora", label: "Buying from abroad" },
       { href: "/tools/roi-calculator", label: "ROI calculator" },
       { href: "/faq", label: "FAQ" },

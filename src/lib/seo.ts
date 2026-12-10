@@ -3,9 +3,18 @@ import { SITE, absoluteUrl, addressLine } from "./site";
 import type { Area, City, Listing } from "./types";
 import { listingPath } from "./urls";
 import { TYPE_LABEL } from "./format";
+import { sizedPhoto } from "./photo-url";
 
 /** Branded share image used by any page that has none of its own. */
 export const DEFAULT_SHARE_IMAGE = "/og/og-default.jpg";
+
+/** Search engines show about 155-160 characters of a description; longer ones are cut at a word, not mid-word. */
+export function clipDescription(text: string, max = 158): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:·–-]+$/, "")}…`;
+}
 
 export function pageMetadata({
   title,
@@ -22,6 +31,7 @@ export function pageMetadata({
   noindex?: boolean;
   type?: "website" | "article";
 }): Metadata {
+  description = clipDescription(description);
   const url = absoluteUrl(path);
   // A page's openGraph replaces the layout's, so every page carries an image: its own or the default.
   const shareImage = image ?? DEFAULT_SHARE_IMAGE;
@@ -125,6 +135,27 @@ export function articleSchema(a: { title: string; description: string; path: str
   };
 }
 
+/** schema.org Dataset for the price report: what was measured, where, when and by whom. */
+export function datasetSchema(d: { name: string; description: string; path: string; cityName: string; asOf: string; dateModified: string; variables: string[]; isSample?: boolean }): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: d.name,
+    description: d.description,
+    url: absoluteUrl(d.path),
+    creator: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    isAccessibleForFree: true,
+    license: absoluteUrl("/terms"),
+    temporalCoverage: d.asOf,
+    dateModified: d.dateModified,
+    spatialCoverage: { "@type": "Place", name: `${d.cityName}, Nigeria` },
+    variableMeasured: d.variables,
+    measurementTechnique: "Median and interquartile range of asking prices of verified, live listings on Therizo",
+    ...(d.isSample ? { keywords: ["sample data"] } : {}),
+  };
+}
+
 export function howToSchema(h: { name: string; description: string; steps: { name: string; text: string }[] }): Json {
   return {
     "@context": "https://schema.org",
@@ -176,7 +207,7 @@ export function listingSchema(l: Listing, areaName: string, cityName: string): J
     description: l.description.join(" "),
     url,
     datePosted: l.listedAt,
-    image: l.photos.slice(0, 4).map((p) => `${p.src}?auto=format&fit=crop&w=1200&q=70`),
+    image: l.photos.slice(0, 4).map((p) => sizedPhoto(p.src, { w: 1200 })),
     about: item,
     offers: {
       "@type": "Offer",
@@ -187,7 +218,8 @@ export function listingSchema(l: Listing, areaName: string, cityName: string): J
       ...(l.purpose === "rent"
         ? { priceSpecification: { "@type": "UnitPriceSpecification", price: l.priceNgn, priceCurrency: "NGN", unitText: "year" } }
         : {}),
-      offeredBy: l.therizoOwned ? { "@id": ORG_ID } : { "@type": l.lister.type === "owner" ? "Person" : "Organization", name: l.lister.name },
+      // A private owner is never named, here or on the page.
+      ...(l.therizoOwned ? { offeredBy: { "@id": ORG_ID } } : l.lister.type === "owner" ? {} : { offeredBy: { "@type": "Organization", name: l.lister.name } }),
     },
   };
 }

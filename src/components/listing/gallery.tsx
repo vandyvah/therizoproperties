@@ -46,7 +46,7 @@ export function Gallery({ photos, title }: { photos: Photo[]; title: string }) {
         <div ref={strip} onScroll={onScroll} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
           {photos.map((p, i) => (
             <button key={p.src} type="button" onClick={() => show(i)} className="relative aspect-[4/3] w-full shrink-0 snap-center" aria-label={`Open photo ${i + 1} of ${photos.length}`}>
-              <Image src={p.src} alt={p.alt} fill sizes="100vw" className="object-cover" priority={i === 0} loading={i === 0 ? undefined : "lazy"} />
+              <Image src={p.src} alt={p.alt} fill sizes="100vw" className="object-cover" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} />
             </button>
           ))}
         </div>
@@ -65,7 +65,7 @@ export function Gallery({ photos, title }: { photos: Photo[]; title: string }) {
             className={`group relative overflow-hidden bg-stone-200 ${i === 0 ? "col-span-2 row-span-2" : ""} ${photos.length < 5 && i === photos.length - 1 && i > 0 ? "col-span-2" : ""}`}
             aria-label={`Open photo ${i + 1} of ${photos.length}`}
           >
-            <Image src={p.src} alt={p.alt} fill sizes={i === 0 ? "(min-width: 1240px) 620px, 50vw" : "(min-width: 1240px) 310px, 25vw"} className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" priority={i === 0} />
+            <Image src={p.src} alt={p.alt} fill sizes={i === 0 ? "(min-width: 1240px) 620px, 50vw" : "(min-width: 1240px) 310px, 25vw"} className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} />
           </button>
         ))}
         <button type="button" onClick={() => show(0)} className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-paper/95 px-4 py-2 text-sm font-semibold text-ink-950 shadow-md hover:bg-white">

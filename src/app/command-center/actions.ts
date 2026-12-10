@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 import { notifyVerificationOutcome } from "@/lib/notify";
+import { refreshPublicListings } from "@/lib/public-refresh";
 import type { FormState } from "@/lib/forms";
 
 /**
@@ -50,6 +51,7 @@ export async function decideVerification(listingId: string, verificationId: stri
   const sb = await supabaseServer();
   const { data: status, error } = await sb.rpc("decide_verification", { _verification: verificationId, _outcome: outcome, _reason: reason, _reviewer_label: label });
   if (error) return fail(error);
+  await refreshPublicListings([listingId], { announce: status === "live" });
 
   const admin = supabaseAdmin();
   const { data: l } = await admin.from("listings").select("id, title, lister_id").eq("id", listingId).single();
@@ -67,6 +69,7 @@ export async function sponsorListing(listingId: string, fd: FormData): Promise<F
   if (!note) return { ok: false, message: "Say why it is sponsored." };
   const sb = await supabaseServer();
   const { data, error } = await sb.rpc("grant_sponsored", { _listing: listingId, _days: days, _note: note });
+  if (!error) await refreshPublicListings([listingId], { announce: data === "live" });
   return error ? fail(error) : done(`/command-center/verification/${listingId}`, `Sponsored for ${days} days. Listing is now ${data}.`);
 }
 
@@ -94,5 +97,6 @@ export async function registerStaffPhoto(listingId: string, path: string): Promi
   const { count } = await sb.from("listing_media").select("id", { count: "exact", head: true }).eq("listing_id", listingId);
   const { error } = await sb.from("listing_media").insert({ listing_id: listingId, path, alt: "Therizo inspection photo", position: count ?? 0, origin: "staff", uploaded_by: user.id });
   revalidatePath(`/command-center/verification/${listingId}`);
+  if (!error) await refreshPublicListings();
   return { ok: !error };
 }
