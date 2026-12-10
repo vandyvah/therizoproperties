@@ -9,7 +9,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 
-const MIGRATIONS = ["20261209120000_platform_listings_payments_verification.sql"];
+const MIGRATIONS = [
+  "20261209120000_platform_listings_payments_verification.sql",
+  "20261210120000_platform_distressed.sql",
+];
 
 const SUPABASE_STANDINS = `
 create role anon nologin;
@@ -53,6 +56,7 @@ grant execute on all functions in schema auth to anon, authenticated, service_ro
 grant execute on function public.fulfil_order(text, text, text, bigint, text, text, timestamptz, jsonb) to service_role;
 grant execute on function public.refresh_listing_status(uuid) to service_role;
 grant execute on function public.expire_listings() to service_role;
+grant execute on function public.expired_sell_submissions() to service_role;
 `;
 
 export type Who = "anon" | "service" | { user: string };

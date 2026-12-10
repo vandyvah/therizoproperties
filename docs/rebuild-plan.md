@@ -21,7 +21,7 @@ Branch: `claude/therizo-platform-rebuild-03a84b`. The live site, DNS and hosting
 | Analytics | First-party (`analytics_events` table + PageViewTracker), cookie consent banner. No GA tag found. |
 | Search verification | `google-site-verification` meta `YVy_0GLII…`, files `google2e061b228abc1074.html`, `google92982f5a15c6c4fe.html`, a long-named `.txt` verification file, `pinterest/`. Bing meta is a placeholder. All kept. |
 | SEO files | Static `sitemap.xml` (18 URLs), `robots.txt` (AI crawlers allowed), `llms.txt`, Organization + WebSite JSON-LD in `index.html`, OG image `og/og-home.jpg`. |
-| NAP | Therizo Property and Development Corporation · Suite C1, Plot 759, Kubwa Extension, F15, Abuja FCT · +234 803 483 0087 · hello@therizoproperties.com · WhatsApp wa.me/2348034830087. sameAs: X, Facebook, LinkedIn, YouTube. Also used in places: info@, press@, abuja@, lagos@, portharcourt@. |
+| NAP | Therizo Property Development Ltd · Suite C1, Plot 759, Kubwa Extension, F15, Abuja FCT · +234 803 483 0087 · hello@therizoproperties.com · WhatsApp wa.me/2348034830087. sameAs: X, Facebook, LinkedIn, YouTube. Also used in places: info@, press@, abuja@, lagos@, portharcourt@. |
 | Local tooling | Node 24, Docker, Supabase CLI 2.105, Vercel CLI, gh — enough to run Supabase locally for RLS tests. |
 
 ---

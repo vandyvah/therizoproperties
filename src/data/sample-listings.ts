@@ -127,7 +127,7 @@ function build(s: Seed): Listing {
 const kestrel = { type: "developer", name: "Kestrel Homes (sample)", company: "Kestrel Homes Ltd (sample)", verifiedSince: "2026-09-14", listingsCount: 4 } as const;
 const amana = { type: "agent", name: "Amana Realty (sample)", company: "Amana Realty (sample)", verifiedSince: "2026-10-02", listingsCount: 5 } as const;
 const owner = { type: "owner", name: "Private owner (identity verified, sample)", verifiedSince: "2026-11-03", listingsCount: 1 } as const;
-const therizo = { type: "therizo", name: "Therizo Owned", company: "Therizo Property and Development Corporation", verifiedSince: "2026-09-01", listingsCount: 3 } as const;
+const therizo = { type: "therizo", name: "Therizo Owned", company: "Therizo Property Development Ltd", verifiedSince: "2026-09-01", listingsCount: 3 } as const;
 const harbour = { type: "agent", name: "Harbourline Estates (sample)", company: "Harbourline Estates (sample)", verifiedSince: "2026-11-10", registration: "LASRERA reg. LA/SAMPLE/0193", listingsCount: 3 } as const;
 
 export const SAMPLE_LISTINGS: Listing[] = [

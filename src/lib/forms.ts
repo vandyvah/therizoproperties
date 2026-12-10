@@ -85,6 +85,22 @@ export const sellSchema = z.object({
   consent,
 });
 
+/** The exact consent wording on the Sell to Therizo form; stored with every submission. */
+export const SELL_CONSENT =
+  "I'm the owner or authorised to act for the owner. I agree that Therizo may store these details and photos to review the property and contact me about it, as described in the privacy policy.";
+
+/** Seller photos: optional, resized in the browser before upload. */
+export const SELL_PHOTOS = { max: 8, maxBytes: 10 * 1024 * 1024 } as const;
+
+/** Checks an uploaded photo by its first bytes, not by the name or type the browser claims. */
+export function photoKind(bytes: Uint8Array): "jpg" | "png" | "webp" | null {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpg";
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "png";
+  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "webp";
+  return null;
+}
+
 export const reportFraudSchema = z.object({
   what: z.string().trim().min(20, "Please describe what happened (20 characters or more)").max(5000),
   where: z.string().trim().max(500).optional(),

@@ -27,7 +27,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Enquiries and inspection requests</strong>: your name, contact details and message, to pass to the lister and arrange viewings (your consent and our legitimate interest in running the platform).</li>
           <li><strong>Lister accounts</strong>: identity, contact and company details, agent registration numbers, title documents and payment records, to verify properties and provide the service (contract and legal obligation).</li>
-          <li><strong>Sell to Therizo submissions</strong>: your details and the property&apos;s, to review it and make an offer (your consent).</li>
+          <li><strong>Sell to Therizo submissions</strong>: your details, the property&apos;s and any photos you send, to review it and make an offer (your consent). Only Therizo staff see them; your photos are never published.</li>
           <li><strong>Owner outreach</strong>: where we find a property publicly advertised for sale, we may record the contact details the owner or agent published for that sale and contact them once about listing or selling to us. Every message identifies Therizo, says why we are writing and lets you opt out permanently (legitimate interest). We never post such a property without the owner&apos;s recorded consent.</li>
           <li><strong>Site usage</strong>: pages viewed and approximate location (country), to improve the site, using first-party analytics. We do not sell personal data.</li>
         </ul>
@@ -38,6 +38,7 @@ export default function PrivacyPage() {
         <h2>How long we keep it</h2>
         <ul>
           <li>Enquiries: 24 months after the last contact.</li>
+          <li>Sell to Therizo submissions we don&apos;t take forward: deleted with their photos 24 months after you send them. If we buy the property, the records are kept as purchase records.</li>
           <li>Lister accounts and verification records: for the life of the account plus 6 years, for legal and audit purposes.</li>
           <li>Outreach records: 12 months, except opt-outs, which we keep permanently so we never contact you again.</li>
           <li>Payment records: as tax law requires.</li>

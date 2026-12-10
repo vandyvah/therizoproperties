@@ -2,7 +2,10 @@ import { jobAuthorised } from "@/lib/jobs";
 import { notifyExpiring } from "@/lib/notify";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-/** Daily: expire listings whose period ran out, then remind listers 7 days and 1 day ahead. */
+/**
+ * Daily: expire listings whose period ran out, remind listers 7 days and 1 day ahead, and
+ * delete Sell to Therizo submissions past their retention period (NDPA), photos first.
+ */
 export async function POST(request: Request) {
   if (!jobAuthorised(request)) return new Response("forbidden", { status: 403 });
   const db = supabaseAdmin();
@@ -26,5 +29,15 @@ export async function POST(request: Request) {
       reminders++;
     }
   }
-  return Response.json({ expired, reminders });
+  let purged = 0;
+  const { data: old } = await db.rpc("expired_sell_submissions");
+  for (const s of (old ?? []) as { id: string; photo_paths: string[] }[]) {
+    if (s.photo_paths.length) {
+      const { error: rmErr } = await db.storage.from("sell-photos").remove(s.photo_paths);
+      if (rmErr) continue; // keep the record until its photos are gone
+    }
+    const { error: delErr } = await db.from("sell_submissions").delete().eq("id", s.id);
+    if (!delErr) purged++;
+  }
+  return Response.json({ expired, reminders, purged });
 }

@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { formatNgn } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
+import { SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({ title: "Invoices", description: "Your Therizo invoices.", path: "/account/invoices", noindex: true });
 
@@ -34,7 +35,7 @@ export default async function InvoicesPage() {
           </table>
         </div>
       )}
-      <p className="mt-4 text-xs text-ink-600">Therizo Property and Development Corporation. Need a stamped copy for your records? Email hello@therizoproperties.com with the invoice number.</p>
+      <p className="mt-4 text-xs text-ink-600">{SITE.legalName}. Need a stamped copy for your records? Email hello@therizoproperties.com with the invoice number.</p>
     </div>
   );
 }

@@ -6,15 +6,15 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "About Therizo",
-  description: "Therizo is Nigeria's verified-only property platform, run by Therizo Property and Development Corporation from Abuja.",
+  description: "Therizo is Nigeria's verified-only property platform, run by Therizo Property Development Ltd from Abuja.",
   path: "/about",
   image: "/og/og-team.jpg",
 });
 
-// Carried over from the previous site's Team page.
+// Leadership confirmed by the owner (2026-12-10); the rest carried over from the previous site's Team page.
 const TEAM = [
-  { name: "Ugo Uzoukwu", role: "Founder & Chief Executive Officer", bio: "Ugo leads Therizo's strategy, capital deployment and key relationships. His background spans cybersecurity, real estate, law, and oil and gas, and he personally oversees high-value transactions and development opportunities." },
-  { name: "Aroyehun Adebayo", role: "CFO / Admin", bio: "A mathematician and accounting professional, Aroyehun oversees Therizo's financial management and administration and makes sure every transaction meets high standards of accountability and transparency." },
+  { name: SITE.founder.name, role: SITE.founder.role, bio: "Viktor founded Therizo and leads its strategy, capital deployment and key relationships. His background spans cybersecurity, real estate, law, and oil and gas, and he personally oversees high-value transactions and development opportunities." },
+  { name: SITE.ceo.name, role: SITE.ceo.role, bio: "A mathematician and accounting professional, Adebayo runs Therizo day to day: operations, finance and administration. He makes sure every transaction meets high standards of accountability and transparency." },
   { name: "Kelly Amiwero", role: "Vice President, Operations", bio: "Kelly oversees operations across the FCT and the Northern Region, coordinating deal execution and operational standards, with deep knowledge of the Abuja property landscape." },
   { name: "Aisha Collins A.", role: "Vice President, Emerging Markets and High-Volume Properties", bio: "Aisha leads expansion into Nigeria's growth corridors across the FCT, the Middle Belt, Ibadan and Port Harcourt, across residential, commercial and agricultural property." },
 ];

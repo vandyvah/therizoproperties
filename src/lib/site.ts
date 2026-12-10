@@ -5,7 +5,10 @@
  */
 export const SITE = {
   name: "Therizo",
-  legalName: "Therizo Property and Development Corporation",
+  legalName: "Therizo Property Development Ltd",
+  /** Leadership, as confirmed by the owner on 2026-12-10. */
+  founder: { name: "Viktor Uzoukwu", role: "President & Founder" },
+  ceo: { name: "Adebayo Solomon Aroyehun", role: "Chief Executive Officer" },
   alternateName: "Therizo Properties",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://therizoproperties.com").replace(/\/$/, ""),
   tagline: "Every property on Therizo is verified before you see it.",

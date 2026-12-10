@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
 });
 
 const STEPS = [
-  { t: "Tell us about the property", d: "Takes five minutes. No documents needed yet." },
+  { t: "Tell us about the property", d: "Takes five minutes. Add photos if you have them; no documents needed yet." },
   { t: "We review it", d: "We look at the location, condition and paperwork, and call you if it fits." },
   { t: "Title check and inspection", d: "With your permission we search the title and visit the property." },
   { t: "Written offer", d: "A clear offer with the timeline. You decide; there's no obligation." },

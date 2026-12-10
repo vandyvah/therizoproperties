@@ -76,3 +76,46 @@ export async function notifyExpiring(db: SupabaseClient, to: { email: string; na
     text: `Hello ${to.name},\n\nYour listing "${listing.title}" stays live until ${new Date(listing.expires_at).toUTCString().slice(0, 16)}. Renew it to keep receiving enquiries:\n${absoluteUrl(`/account/listings/${listing.id}/pay`)}${sign}`,
   });
 }
+
+/** Distressed program: acknowledgement to the seller and an alert to staff. */
+export async function notifySellSubmission(db: SupabaseClient, s: { id: string; ref: string; name: string; email: string; property_type: string; address: string; city: string; reason: string; asking_price_ngn: number | null; photos: number }) {
+  await sendEmail(db, {
+    to: s.email,
+    template: "sell_submission_received",
+    relatedId: s.id,
+    subject: `We have your property details (${s.ref})`,
+    text: `Hello ${s.name},
+
+Thank you for telling us about your ${s.property_type} in ${s.address}. Your reference is ${s.ref}.
+
+What happens next: we review every property within two working days. If it fits what we buy, we'll call you to arrange a title check and an inspection, with your permission, and then make a written offer. There is no obligation and no fee.
+
+Please don't send money or original documents to anyone who contacts you claiming to be from Therizo. We only ever contact you from ${SITE.email} or ${SITE.phone}.${sign}`,
+  });
+  await sendEmail(db, {
+    to: STAFF_INBOX,
+    template: "staff_sell_submission",
+    relatedId: s.id,
+    subject: `New Sell to Therizo submission: ${s.property_type}, ${s.city} (${s.ref})`,
+    text: `${s.name} submitted a property.
+
+Where: ${s.address} (${s.city})
+Reason: ${s.reason}
+Asking: ${s.asking_price_ngn ? formatNgn(s.asking_price_ngn) : "open to an offer"}
+Photos: ${s.photos}
+
+Review it: ${absoluteUrl(`/command-center/submissions/${s.id}`)}`,
+  });
+}
+
+export async function notifyStaffOwnedListing(db: SupabaseClient | null, deal: { ref: string; listingId: string; title: string }) {
+  await sendEmail(db, {
+    to: STAFF_INBOX,
+    template: "staff_owned_listing_created",
+    relatedId: deal.listingId,
+    subject: `Therizo Owned listing to verify: ${deal.title} (${deal.ref})`,
+    text: `Deal ${deal.ref} was moved to Listed. Its Therizo Owned listing is waiting for the six checks and is not public yet.
+
+Verify it: ${absoluteUrl(`/command-center/verification/${deal.listingId}`)}`,
+  });
+}

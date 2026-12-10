@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
     // Tailwind output is small (~11 KB gzipped): inlining removes the render-blocking
     // stylesheet request for first-time visitors, who are most of our search traffic.
     inlineCss: true,
+    // Sell to Therizo takes up to 8 photos. The form shrinks them in the browser (about
+    // 300 KB each), so this limit only matters for browsers without JavaScript.
+    serverActions: { bodySizeLimit: "25mb" },
   },
   images: {
     // Sample photography is Unsplash-licence, hotlinked as Unsplash asks, and resized by

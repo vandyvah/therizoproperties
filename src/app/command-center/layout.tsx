@@ -7,6 +7,8 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 const NAV = [
   { href: "/command-center", label: "Overview" },
   { href: "/command-center/verification", label: "Verification queue" },
+  { href: "/command-center/submissions", label: "Sell submissions" },
+  { href: "/command-center/deals", label: "Deals" },
   { href: "/command-center/plans", label: "Plans and prices" },
 ];
 

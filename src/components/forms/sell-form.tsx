@@ -3,6 +3,9 @@
 import { submitSell } from "@/app/actions";
 import { FormShell } from "./form-shell";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
+import { PhotoPicker } from "./photo-picker";
+import { Turnstile } from "./turnstile";
+import { SELL_CONSENT } from "@/lib/forms";
 
 const DOCS = [
   ["c-of-o", "Certificate of Occupancy"],
@@ -87,7 +90,13 @@ export function SellForm() {
                 <Checkbox key={v} name="documents" value={v} label={l} />
               ))}
             </div>
-            <p className="mt-3 text-xs text-ink-600">Don&apos;t send documents yet. If we can make an offer, we&apos;ll ask for them through a secure upload, along with photos.</p>
+            <p className="mt-3 text-xs text-ink-600">Don&apos;t send documents yet. If we can make an offer, we&apos;ll ask for them through a secure upload.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-1 font-display text-2xl text-ink-950">Photos <span className="font-sans text-sm font-normal text-ink-500">(optional)</span></legend>
+            <p className="mb-3 text-sm text-ink-600">Photos you took yourself of the outside, the main rooms and anything that needs repair help us review faster. Only Therizo staff see them.</p>
+            <PhotoPicker error={e.photos} />
           </fieldset>
 
           <Field label="Anything else we should know?" htmlFor="s-notes" optional>
@@ -98,10 +107,11 @@ export function SellForm() {
             <Checkbox
               name="consent"
               aria-invalid={!!e.consent}
-              label="I'm the owner or authorised to act for the owner. I agree that Therizo may store these details to review the property and contact me about it, as described in the privacy policy."
+              label={SELL_CONSENT}
             />
             {e.consent && <p className="mt-2 text-xs font-medium text-danger-700">{e.consent}</p>}
           </div>
+          <Turnstile />
         </>
       )}
     </FormShell>
